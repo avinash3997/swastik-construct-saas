@@ -178,7 +178,7 @@ function DashboardContent() {
   const govTabs = visibleTabs.filter((t) => t.group === 'gov');
 
   return (
-    <div className="min-h-screen flex bg-[#FAF9F6] text-slate-900">
+    <div className="min-h-screen flex bg-[#FAF9F6] text-slate-900 overflow-x-hidden">
       {/* Desktop Native Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-slate-900 text-slate-200 border-r border-slate-800 z-30">
         <div className="h-16 px-4 flex items-center border-b border-slate-800">
@@ -291,17 +291,17 @@ function DashboardContent() {
       </aside>
 
       {/* Main Content Shell */}
-      <div className="flex-1 flex flex-col lg:pl-64 min-w-0">
+      <div className="flex-1 flex flex-col lg:pl-64 min-w-0 w-full">
         {/* Top Native App Header */}
-        <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-stone-200 h-16 px-4 sm:px-6 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="lg:hidden">
-              <Link href="/">
-                <BrandLogo size="sm" />
+        <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-stone-200 h-16 px-3 sm:px-6 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="lg:hidden min-w-0">
+              <Link href="/" className="block min-w-0">
+                <BrandLogo size="sm" subtitle={currentCompany.name} />
               </Link>
             </div>
-            <div className="hidden lg:block">
-              <h2 className="text-sm font-bold text-slate-900">
+            <div className="hidden lg:block min-w-0">
+              <h2 className="text-sm font-bold text-slate-900 truncate">
                 {visibleTabs.find((t) => t.id === activeTab)?.label || 'Workspace'}
               </h2>
               <p className="text-[11px] text-slate-500 truncate">
@@ -310,13 +310,13 @@ function DashboardContent() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            {/* Mobile Project Switcher */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Mobile Project Switcher + New Project */}
             {projects.length > 0 && activeProject && (
               <select
                 value={activeProject.id}
                 onChange={(e) => setActiveProjectId(e.target.value)}
-                className="lg:hidden max-w-[140px] truncate bg-stone-100 border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-900"
+                className="lg:hidden max-w-[105px] truncate bg-stone-100 border border-stone-200 rounded-xl px-2 py-1.5 text-[11px] font-semibold text-slate-900"
               >
                 {projects.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -324,6 +324,16 @@ function DashboardContent() {
                   </option>
                 ))}
               </select>
+            )}
+
+            {currentUser.role === 'company' && (
+              <button
+                onClick={() => setNewProjOpen(true)}
+                className="lg:hidden p-2 rounded-xl bg-amber-600 text-white cursor-pointer"
+                title="New Project"
+              >
+                <FolderPlus className="w-4 h-4" />
+              </button>
             )}
 
             <span className={`hidden sm:inline-flex px-2.5 py-1 rounded-full border text-[11px] font-semibold ${roleBadgeClass}`}>
@@ -734,11 +744,11 @@ function DashboardContent() {
       </div>
 
       {/* Catchy Premium Mobile Bottom Navigation with Elevated Center Focus Button */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur border-t border-slate-800 px-2 pb-safe">
-        <div className="max-w-md mx-auto h-16 grid grid-cols-5 items-center relative">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur border-t border-slate-800 px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(15,23,42,0.2)]">
+        <div className="max-w-md mx-auto h-16 grid grid-cols-5 items-center">
           <button
             onClick={() => setActiveTab(isSupervisor ? 'work' : 'overview')}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold cursor-pointer ${
+            className={`flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold cursor-pointer transition-colors ${
               activeTab === (isSupervisor ? 'work' : 'overview') ? 'text-amber-400' : 'text-slate-400'
             }`}
           >
@@ -748,7 +758,7 @@ function DashboardContent() {
 
           <button
             onClick={() => setActiveTab('material')}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold cursor-pointer ${
+            className={`flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold cursor-pointer transition-colors ${
               activeTab === 'material' ? 'text-amber-400' : 'text-slate-400'
             }`}
           >
@@ -757,19 +767,20 @@ function DashboardContent() {
           </button>
 
           {/* Elevated Center Focus Main Button */}
-          <div className="flex items-center justify-center">
+          <div className="flex flex-col items-center justify-center relative">
             <button
               onClick={() => setQuickSheetOpen(true)}
-              className="-mt-7 w-14 h-14 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xl ring-4 ring-[#FAF9F6] flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
+              className="-mt-8 w-14 h-14 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/30 ring-4 ring-[#FAF9F6] flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
               aria-label="Quick Site Entry"
             >
               <Plus className="w-7 h-7 stroke-[2.5]" />
             </button>
+            <span className="text-[10px] font-bold text-amber-400 mt-0.5">Entry</span>
           </div>
 
           <button
             onClick={() => setActiveTab('docs')}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold cursor-pointer ${
+            className={`flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold cursor-pointer transition-colors ${
               activeTab === 'docs' ? 'text-amber-400' : 'text-slate-400'
             }`}
           >
@@ -783,7 +794,7 @@ function DashboardContent() {
                 currentUser.role === 'company' ? 'team' : isSupervisor ? 'labor' : 'reports'
               )
             }
-            className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold cursor-pointer ${
+            className={`flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold cursor-pointer transition-colors ${
               activeTab === 'team' || activeTab === 'reports' || (isSupervisor && activeTab === 'labor')
                 ? 'text-amber-400'
                 : 'text-slate-400'

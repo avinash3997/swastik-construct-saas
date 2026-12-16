@@ -61,11 +61,11 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-slate-900 overflow-x-hidden">
       {/* Proper Header */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <Link href="/">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+          <Link href="/" className="min-w-0">
             <BrandLogo subtitle="Multi-Company Construction ERP" />
           </Link>
 
@@ -81,28 +81,30 @@ export default function HomePage() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 shrink-0">
             {currentUser ? (
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-xs transition-all"
+                className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-xs transition-all"
               >
-                <span>Open {currentCompany?.name || 'Workspace'}</span>
+                <span className="sm:hidden">Workspace</span>
+                <span className="hidden sm:inline">Open {currentCompany?.name || 'Workspace'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             ) : (
               <>
                 <Link
                   href="/login"
-                  className="px-3.5 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-slate-800 text-xs font-semibold transition-colors"
+                  className="px-2.5 sm:px-3.5 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-slate-800 text-xs font-semibold transition-colors whitespace-nowrap"
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/register"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-xs transition-all"
+                  className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-xs transition-all whitespace-nowrap"
                 >
-                  <span>Register Company</span>
+                  <span className="sm:hidden">Register</span>
+                  <span className="hidden sm:inline">Register Company</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </>
