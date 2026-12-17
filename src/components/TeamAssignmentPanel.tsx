@@ -14,7 +14,7 @@ export function TeamAssignmentPanel() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [role, setRole] = useState<Exclude<UserRole, 'company'>>('supervisor');
+  const [role, setRole] = useState<'supervisor' | 'engineer'>('supervisor');
   const [password, setPassword] = useState('');
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
@@ -106,7 +106,7 @@ export function TeamAssignmentPanel() {
               <label className="block font-semibold text-slate-700 mb-1">Role *</label>
               <select
                 value={role}
-                onChange={(e) => setRole(e.target.value as Exclude<UserRole, 'company'>)}
+                onChange={(e) => setRole(e.target.value as 'supervisor' | 'engineer')}
                 className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-600 font-semibold"
               >
                 <option value="supervisor">Site Supervisor (Data Entry)</option>

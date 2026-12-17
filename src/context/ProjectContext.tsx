@@ -32,10 +32,13 @@ export type LogCollectionKey =
   | 'foodMiscLogs';
 
 interface ProjectContextValue {
+  allProjects: Project[]; // Full platform list for Super Admin
   projects: Project[]; // Scoped to current user & company
   activeProject: Project | null;
   activeSummary: ProjectSummary | null;
   setActiveProjectId: (id: string) => void;
+  deleteProjectByAdmin: (projectId: string) => void;
+  importProjectsSnapshot: (items: Project[]) => void;
   createProject: (data: {
     name: string;
     contractId: string;
@@ -49,7 +52,7 @@ interface ProjectContextValue {
     assignedEngineerIds?: string[];
   }) => void;
   updateProjectMeta: (updates: Partial<Project>) => void;
-  toggleStaffAssignment: (projectId: string, userId: string, role: Exclude<UserRole, 'company'>) => void;
+  toggleStaffAssignment: (projectId: string, userId: string, role: 'supervisor' | 'engineer') => void;
 
   // BOQ CRUD
   addBoqItem: (item: Omit<BOQItem, 'id'>) => void;
@@ -241,10 +244,16 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
   });
 
   const value: ProjectContextValue = {
+    allProjects,
     projects,
     activeProject,
     activeSummary,
     setActiveProjectId: setActiveId,
+    deleteProjectByAdmin: (projectId: string) =>
+      setAllProjects((prev) => prev.filter((p) => p.id !== projectId)),
+    importProjectsSnapshot: (items: Project[]) => {
+      if (Array.isArray(items)) setAllProjects(items);
+    },
     createProject,
     updateProjectMeta,
     toggleStaffAssignment,

@@ -30,7 +30,7 @@ function RegisterFormContent() {
   // Staff form state
   const [joinCode, setJoinCode] = useState('');
   const [staffName, setStaffName] = useState('');
-  const [staffRole, setStaffRole] = useState<Exclude<UserRole, 'company'>>('supervisor');
+  const [staffRole, setStaffRole] = useState<'supervisor' | 'engineer'>('supervisor');
   const [staffEmail, setStaffEmail] = useState('');
   const [staffPhone, setStaffPhone] = useState('');
   const [staffPassword, setStaffPassword] = useState('');
@@ -77,15 +77,15 @@ function RegisterFormContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] flex flex-col">
-      <header className="border-b border-stone-200 bg-white/90 backdrop-blur">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link href="/">
-            <BrandLogo subtitle="Construction ERP & Site Control" />
+    <div className="min-h-screen bg-[#F8FAFC] flex flex-col">
+      <header className="border-b border-slate-200 bg-white">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+          <Link href="/" className="min-w-0">
+            <BrandLogo size="sm" subtitle="Construction ERP & Cost Control" />
           </Link>
           <Link
             href="/login"
-            className="text-xs font-semibold text-slate-700 hover:text-slate-900 px-3.5 py-2 rounded-xl border border-stone-300 bg-white"
+            className="text-xs font-semibold text-slate-700 hover:text-blue-700 px-3.5 py-2 rounded-xl border border-slate-200 bg-white shrink-0"
           >
             Sign In
           </Link>
@@ -226,7 +226,7 @@ function RegisterFormContent() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <span>{loading ? 'Creating Company...' : 'Create Company Workspace'}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -343,7 +343,7 @@ function RegisterFormContent() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <span>{loading ? 'Registering...' : 'Register & Enter Workspace'}</span>
                   <ArrowRight className="w-4 h-4" />

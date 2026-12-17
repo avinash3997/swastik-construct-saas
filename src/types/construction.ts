@@ -1,4 +1,4 @@
-export type UserRole = 'company' | 'supervisor' | 'engineer';
+export type UserRole = 'company' | 'supervisor' | 'engineer' | 'admin';
 
 export type EntryStatus =
   | 'Pending Verification'
@@ -22,6 +22,7 @@ export interface User {
   email: string;
   phone: string;
   role: UserRole;
+  status?: 'active' | 'suspended';
   passwordHash: string;
   createdAt: string;
 }
@@ -223,4 +224,42 @@ export interface ProjectSummary {
   computedBoq: ComputedBOQItem[];
   dailyComparison: ComputedDailyComparison[];
   monthlySummary: ComputedMonthlySummary[];
+}
+
+export interface CmsStep {
+  step: string;
+  title: string;
+  desc: string;
+  roleTag: string;
+}
+
+export interface CmsFeature {
+  id: string;
+  title: string;
+  desc: string;
+  badge: string;
+}
+
+export interface CmsFaq {
+  q: string;
+  a: string;
+}
+
+export interface CmsConfig {
+  announcementEnabled: boolean;
+  announcementBadge: string;
+  announcementText: string;
+  heroBadge: string;
+  heroHeadline: string;
+  heroHighlight: string;
+  heroSubheadline: string;
+  primaryCtaLabel: string;
+  secondaryCtaLabel: string;
+  seoTitle: string;
+  seoDescription: string;
+  seoKeywords: string;
+  steps: CmsStep[];
+  features: CmsFeature[];
+  faqs: CmsFaq[];
+  updatedAt: string;
 }

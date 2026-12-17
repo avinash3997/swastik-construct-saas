@@ -7,7 +7,7 @@ const COMPANIES_KEY = 'swastik_saas_companies_v2';
 const USERS_KEY = 'swastik_saas_users_v2';
 const SESSION_KEY = 'swastik_saas_session_v2';
 
-async function hashPassword(password: string): Promise<string> {
+export async function hashPassword(password: string): Promise<string> {
   if (typeof window !== 'undefined' && window.crypto?.subtle) {
     const buf = await window.crypto.subtle.digest(
       'SHA-256',
@@ -37,6 +37,7 @@ interface AuthContextValue {
   currentUser: User | null;
   currentCompany: Company | null;
   companyStaff: User[];
+  adminExists: boolean;
   registerCompany: (input: {
     companyName: string;
     registrationNo: string;
@@ -51,17 +52,35 @@ interface AuthContextValue {
     name: string;
     email: string;
     phone: string;
-    role: Exclude<UserRole, 'company'>;
+    role: 'supervisor' | 'engineer';
     password: string;
   }) => Promise<{ ok: boolean; error?: string }>;
   createStaffByCompany: (input: {
     name: string;
     email: string;
     phone: string;
-    role: Exclude<UserRole, 'company'>;
+    role: 'supervisor' | 'engineer';
     password: string;
   }) => Promise<{ ok: boolean; error?: string; user?: User }>;
-  login: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  setupPlatformAdmin: (input: {
+    name: string;
+    email: string;
+    phone?: string;
+    password: string;
+  }) => Promise<{ ok: boolean; error?: string }>;
+  createUserByAdmin: (input: {
+    companyId: string;
+    name: string;
+    email: string;
+    phone: string;
+    role: UserRole;
+    password: string;
+  }) => Promise<{ ok: boolean; error?: string }>;
+  updateUserByAdmin: (userId: string, updates: Partial<Pick<User, 'name' | 'phone' | 'role' | 'status' | 'companyId'>>) => void;
+  deleteUserByAdmin: (userId: string) => void;
+  deleteCompanyByAdmin: (companyId: string) => void;
+  importAuthSnapshot: (data: { companies: Company[]; users: User[] }) => void;
+  login: (email: string, password: string) => Promise<{ ok: boolean; error?: string; role?: UserRole }>;
   logout: () => void;
 }
 
@@ -113,10 +132,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const companyStaff = useMemo(
     () =>
       currentCompany
-        ? users.filter((u) => u.companyId === currentCompany.id && u.role !== 'company')
+        ? users.filter(
+            (u) =>
+              u.companyId === currentCompany.id &&
+              (u.role === 'supervisor' || u.role === 'engineer')
+          )
         : [],
     [users, currentCompany]
   );
+
+  const adminExists = useMemo(() => users.some((u) => u.role === 'admin'), [users]);
 
   const registerCompany: AuthContextValue['registerCompany'] = async (input) => {
     const emailNorm = input.email.trim().toLowerCase();
@@ -139,6 +164,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       email: emailNorm,
       phone: input.phone.trim(),
       role: 'company',
+      status: 'active',
       passwordHash,
       createdAt: new Date().toISOString(),
     };
@@ -169,6 +195,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       email: emailNorm,
       phone: input.phone.trim(),
       role: input.role,
+      status: 'active',
       passwordHash,
       createdAt: new Date().toISOString(),
     };
@@ -193,11 +220,77 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       email: emailNorm,
       phone: input.phone.trim(),
       role: input.role,
+      status: 'active',
       passwordHash,
       createdAt: new Date().toISOString(),
     };
     setUsers((prev) => [...prev, staffUser]);
     return { ok: true, user: staffUser };
+  };
+
+  const setupPlatformAdmin: AuthContextValue['setupPlatformAdmin'] = async (input) => {
+    if (adminExists) {
+      return { ok: false, error: 'A Platform Super Admin is already configured. Please sign in.' };
+    }
+    const emailNorm = input.email.trim().toLowerCase();
+    if (users.some((u) => u.email.toLowerCase() === emailNorm)) {
+      return { ok: false, error: 'An account with this email already exists.' };
+    }
+    const passwordHash = await hashPassword(input.password);
+    const platformAdmin: User = {
+      id: makeId('adm'),
+      companyId: 'PLATFORM_ADMIN',
+      name: input.name.trim() || 'Platform Admin',
+      email: emailNorm,
+      phone: (input.phone || '').trim(),
+      role: 'admin',
+      status: 'active',
+      passwordHash,
+      createdAt: new Date().toISOString(),
+    };
+    setUsers((prev) => [...prev, platformAdmin]);
+    setSessionUserId(platformAdmin.id);
+    return { ok: true };
+  };
+
+  const createUserByAdmin: AuthContextValue['createUserByAdmin'] = async (input) => {
+    const emailNorm = input.email.trim().toLowerCase();
+    if (users.some((u) => u.email.toLowerCase() === emailNorm)) {
+      return { ok: false, error: 'An account with this email already exists.' };
+    }
+    const passwordHash = await hashPassword(input.password);
+    const newUser: User = {
+      id: makeId('usr'),
+      companyId: input.role === 'admin' ? 'PLATFORM_ADMIN' : input.companyId,
+      name: input.name.trim(),
+      email: emailNorm,
+      phone: input.phone.trim(),
+      role: input.role,
+      status: 'active',
+      passwordHash,
+      createdAt: new Date().toISOString(),
+    };
+    setUsers((prev) => [...prev, newUser]);
+    return { ok: true };
+  };
+
+  const updateUserByAdmin: AuthContextValue['updateUserByAdmin'] = (userId, updates) => {
+    setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, ...updates } : u)));
+  };
+
+  const deleteUserByAdmin: AuthContextValue['deleteUserByAdmin'] = (userId) => {
+    if (userId === sessionUserId) return;
+    setUsers((prev) => prev.filter((u) => u.id !== userId));
+  };
+
+  const deleteCompanyByAdmin: AuthContextValue['deleteCompanyByAdmin'] = (companyId) => {
+    setCompanies((prev) => prev.filter((c) => c.id !== companyId));
+    setUsers((prev) => prev.filter((u) => u.companyId !== companyId));
+  };
+
+  const importAuthSnapshot: AuthContextValue['importAuthSnapshot'] = (data) => {
+    if (Array.isArray(data.companies)) setCompanies(data.companies);
+    if (Array.isArray(data.users)) setUsers(data.users);
   };
 
   const login: AuthContextValue['login'] = async (email, password) => {
@@ -206,12 +299,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!user) {
       return { ok: false, error: 'No account found for this email.' };
     }
+    if (user.status === 'suspended') {
+      return { ok: false, error: 'This account has been suspended by the Platform Administrator.' };
+    }
     const hash = await hashPassword(password);
     if (user.passwordHash !== hash) {
       return { ok: false, error: 'Incorrect password.' };
     }
     setSessionUserId(user.id);
-    return { ok: true };
+    return { ok: true, role: user.role };
   };
 
   const logout = () => {
@@ -227,9 +323,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         currentUser,
         currentCompany,
         companyStaff,
+        adminExists,
         registerCompany,
         registerStaff,
         createStaffByCompany,
+        setupPlatformAdmin,
+        createUserByAdmin,
+        updateUserByAdmin,
+        deleteUserByAdmin,
+        deleteCompanyByAdmin,
+        importAuthSnapshot,
         login,
         logout,
       }}
